@@ -3,6 +3,7 @@ using System.Globalization;
 using System.Text;
 using System.Text.Json;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Data.Sqlite;
 using Teploobmen.Models;
 using Teploobmen.Services;
 
@@ -33,10 +34,10 @@ public sealed class CalculatorController(HeatExchangeCalculator calculator, Calc
             TempData["Success"] = "Вариант сохранён. Его можно открыть в разделе «Сохранённые расчёты».";
             return RedirectToAction(nameof(Load), new { id = item.Id });
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException or SqliteException)
         {
             logger.LogError(ex, "Could not save calculation");
-            ModelState.AddModelError("", "Не удалось сохранить вариант. Проверьте доступ к папке App_Data и файл расчетов.");
+            ModelState.AddModelError("", "Не удалось сохранить вариант. Проверьте доступ к базе App_Data/calculations.db и корректность старого файла calculations.json, если выполняется перенос.");
             return View("Index", model);
         }
     }
@@ -45,10 +46,10 @@ public sealed class CalculatorController(HeatExchangeCalculator calculator, Calc
     public async Task<IActionResult> Saved(CancellationToken ct)
     {
         try { return View(await store.ListAsync(ct)); }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException or SqliteException)
         {
             logger.LogError(ex, "Could not read calculations");
-            TempData["Error"] = "Не удалось прочитать сохраненные расчеты. Данные на диске не изменены.";
+            TempData["Error"] = "Не удалось прочитать базу calculations.db или перенести старые варианты. Сохраненные данные не сброшены.";
             return View(Array.Empty<SavedCalculation>());
         }
     }
@@ -70,10 +71,10 @@ public sealed class CalculatorController(HeatExchangeCalculator calculator, Calc
         {
             TempData["Success"] = await store.DeleteAsync(id, ct) ? "Вариант удалён." : "Вариант уже отсутствует.";
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException or SqliteException)
         {
             logger.LogError(ex, "Could not delete calculation");
-            TempData["Error"] = "Не удалось удалить вариант. Файл расчетов не изменён.";
+            TempData["Error"] = "Не удалось удалить вариант из базы calculations.db. Сохраненные данные не сброшены.";
         }
         return RedirectToAction(nameof(Saved));
     }
