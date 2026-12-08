@@ -84,4 +84,11 @@ dotnet run --project Teploobmen.Tests
 - [Обзор ASP.NET Core MVC](https://learn.microsoft.com/aspnet/core/mvc/overview?view=aspnetcore-8.0).
 - [Провайдер Microsoft.Data.Sqlite](https://learn.microsoft.com/dotnet/standard/data/sqlite/).
 
-Этапы реализации оформлены отдельными Git-коммитами. Отчет находится в каталоге `docs`.
+Этапы реализации оформлены отдельными Git-коммитами. Историю можно открыть на вкладке [Commits](https://github.com/qRexxeR/Teploobmen/commits/main/).
+
+## Отчеты
+
+- [Практика 2 — разработка приложения с SQLite](docs/Практика_2.docx).
+- [Пояснительная записка курсовой работы — анализ и программная реализация](docs/Курсовая_работа_Пояснительная_записка.docx).
+
+Пояснительная записка объединяет расчетный анализ варианта 16 и описание приложения. В ней приведены схема базы данных, результаты проверок и фрагменты кода.
